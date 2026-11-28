@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # 1. Carregar o Dataset (substitui 'diabetes_data.csv' pelo caminho real do teu ficheiro)
-df = pd.read_csv('diabetes_risk.csv')
+df = pd.read_csv('data/raw/diabetes_risk.csv')
 
 # 2. Configurações base 
 sns.set_theme(style="whitegrid")
