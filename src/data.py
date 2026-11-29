@@ -199,6 +199,14 @@ def clean_data(df: pd.DataFrame, city_threshold: float | None = 0.90) -> pd.Data
     """Limpa os dados. Se city_threshold=None, mantém todas as cidades."""
     df = df.copy()
 
+    # 0. Verificar amostras duplicadas
+    n_dups = int(df.duplicated().sum())
+    if n_dups == 0:
+        print("Verificação de duplicados: 0 amostras duplicadas encontradas.")
+    else:
+        print(f"Verificação de duplicados: {n_dups} amostras duplicadas encontradas e removidas.")
+        df = df.drop_duplicates().reset_index(drop=True)
+
     # 1. Agrupar em 'Other' apenas se city_threshold for definido (< 1.0)
     if 'city' in df.columns and city_threshold is not None and city_threshold < 1.0:
         city_counts = df['city'].value_counts()

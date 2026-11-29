@@ -47,16 +47,51 @@ def plot_numeric_all_in_one(df: pd.DataFrame, numeric_cols: list[str]):
     n_rows = math.ceil(len(numeric_cols) / n_cols)
 
     # 1. Todos os Histogramas no mesmo gráfico
+    # Cores suaves (paleta Set2 original) com ordem: Verde (fundo) -> Laranja (meio) -> Azul (frente)
+    hist_layers = [
+        ('Low',      "#75daba", 0.25, 1),  # Verde suave no fundo
+        ('Moderate', "#fc9e79", 0.40, 2),  # Laranja/Salmão suave no meio
+        ('High',     "#9eb0db", 0.55, 3),  # Azul suave sempre à frente
+    ]
+
     fig, axes = plt.subplots(n_rows, n_cols, figsize=(16, 4 * n_rows))
     axes = axes.flatten()
+
     for i, col in enumerate(numeric_cols):
-        sns.histplot(
-            data=df, x=col, hue=TARGET_COL, hue_order=TARGET_ORDER,
-            kde=True, ax=axes[i], palette='Set2', element='step'
-        )
+        col_min, col_max = df[col].min(), df[col].max()
+        n_unique = df[col].nunique()
+
+        # Ajustar bins para evitar espaços vazios em variáveis discretas/arredondadas
+        if n_unique <= 15:
+            hist_kwargs = {'discrete': True}
+        elif col in ['hours_sleep_per_night', 'blood_pressure_systolic', 'blood_pressure_diastolic']:
+            hist_kwargs = {'bins': 15, 'binrange': (col_min, col_max)}
+        else:
+            hist_kwargs = {'bins': 30, 'binrange': (col_min, col_max)}
+
+        for label, color, alpha, z in hist_layers:
+            subset = df[df[TARGET_COL] == label]
+            sns.histplot(
+                data=subset,
+                x=col,
+                kde=True,
+                color=color,
+                alpha=alpha,
+                element='step',
+                linewidth=1.5,
+                label=label,
+                ax=axes[i],
+                zorder=z,
+                line_kws={'linewidth': 2.0, 'zorder': z + 3},
+                **hist_kwargs
+            )
+
         axes[i].set_title(f'Histograma: {col}')
+        axes[i].legend(title=TARGET_COL)
+
     for j in range(len(numeric_cols), len(axes)):
         fig.delaxes(axes[j])
+
     plt.tight_layout()
     plt.savefig(FIGS_EDA / 'histograms_numeric.png', bbox_inches='tight')
     plt.close()
