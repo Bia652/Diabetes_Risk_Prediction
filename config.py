@@ -7,6 +7,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DATA_RAW = BASE_DIR / "data" / "raw" / "diabetes_risk.csv"
 DATA_CLEAN = BASE_DIR / "data" / "processed" / "clean.csv"
+DATA_CLEAN_ALL = DATA_CLEAN.parent / "clean_all.csv"
 SPLITS_DIR = BASE_DIR / "data" / "splits"
 
 RESULTS_DIR = BASE_DIR / "results"
