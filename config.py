@@ -57,7 +57,7 @@ MODELS = [
 # ---------------------------------------------------------
 # 4. TUNING COM OPTUNA
 # ---------------------------------------------------------
-N_TRIALS = 30 # Número de trials do Optuna por modelo/cenário no conjunto de validação
+N_TRIALS = 15 # Número de trials do Optuna por modelo/cenário no conjunto de validação
 
 # ---------------------------------------------------------
 # 5. GRIDS DE HIPERPARÂMETROS
@@ -89,6 +89,7 @@ PARAM_SPACES = {
     "adaboost": {
         "n_estimators": (50, 300),
         "learning_rate": (0.01, 1.0)
-    }
-    # Nota: Modelos como Minimum Distance e Fisher LDA (standard) não têm parâmetros para testar.
+    },
+    "min_dist": {"metric": ["euclidean", "mahalanobis"]}
+    # Nota: Modelos como Fisher LDA (standard) não têm parâmetros para testar.
 }
