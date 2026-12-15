@@ -37,6 +37,7 @@ diabetes-risk-ml/
 │   ├── splits.py              # Criar e ler splits estratificados
 │   ├── features.py            # Preprocessadores (scaler, filtros, PCA, LDA)
 │   ├── models.py              # Construtores de modelos e Minimum Distance custom
+│   ├── statistical_tests.py              # Ficheiro onde são executados os diferentes testes estatísticos
 │   └── metrics.py             # Cálculo de métricas multiclasse (F1, ROC-AUC, etc.)
 │
 ├── data/                      # DADOS
@@ -46,7 +47,9 @@ diabetes-risk-ml/
 │
 ├── results/                   # RESULTADOS NUMÉRICOS
 │   ├── metrics.csv            # Tabela com todas as métricas por (split, cenário, modelo)
+│   ├── metrics_summary.csv
 │   ├── predictions/           # Previsões guardadas por experiência (.npz)
+│   ├── statistics/  # Resultados dos testes estatísticos
 │   └── summary/               # Tabelas agregadas finais e testes estatísticos
 │
 └── figs/                      # FIGURAS PARA O RELATÓRIO

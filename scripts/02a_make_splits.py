@@ -1,13 +1,3 @@
-"""
-FICHEIRO: 02_make_splits.py
-OBJETIVO: Criar os ficheiros de splits.
-
-O QUE DEVE FAZER (Executar de cima a baixo):
-1. Carregar os dados limpos (DATA_CLEAN).
-2. Chamar a função src.splits.make_splits(df).
-3. Gerar os ficheiros .npz para todas as seeds definidas no config.
-"""
-
 '''
 Criados 15 splits (Treino: 9000 | Val: 3000 | Teste: 3000)
 
@@ -15,7 +5,7 @@ Criados 15 splits (Treino: 9000 | Val: 3000 | Teste: 3000)
   Treino    :  9000 amostras | Proporção das classes (%): {0: 60.0, 1: 25.0, 2: 15.0}
   Validação :  3000 amostras | Proporção das classes (%): {0: 60.0, 1: 25.0, 2: 15.0}
   Teste     :  3000 amostras | Proporção das classes (%): {0: 60.0, 1: 25.0, 2: 15.0}
-  '''
+'''
 
 import os
 import sys
