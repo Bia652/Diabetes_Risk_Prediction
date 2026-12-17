@@ -24,10 +24,10 @@ from config import (
     SEEDS,
 )
 
-from src.features import get_preprocessor
-from src.metrics import compute_metrics, get_model_scores
-from src.models import get_model, get_param_space, suggest_params
-from src.splits import load_split
+from utils.features import get_preprocessor
+from utils.metrics import compute_metrics, get_model_scores
+from utils.models import get_model, get_param_space, suggest_params
+from utils.splits import load_split
 
 # Reduzem ruído nos logs do terminal durante Optuna
 optuna.logging.set_verbosity(optuna.logging.WARNING)

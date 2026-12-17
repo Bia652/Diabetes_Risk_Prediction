@@ -12,8 +12,8 @@ from sklearn.preprocessing import StandardScaler
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from config import DATA_CLEAN, FIGS_FEATURES
-from src.splits import load_split
-from src.features import _kruskal_score, _univariate_auc_score
+from utils.splits import load_split
+from utils.features import _kruskal_score, _univariate_auc_score
 
 CLASS_NAMES = {0: 'Low', 1: 'Moderate', 2: 'High'}
 
