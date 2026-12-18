@@ -1,3 +1,4 @@
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 '''
 --- ANÁLISE DOS DADOS BRUTOS ---
 Shape: (15000, 18)

@@ -1,3 +1,4 @@
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedShuffleSplit

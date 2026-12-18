@@ -1,3 +1,4 @@
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 import os
 import sys
 import numpy as np
@@ -19,7 +20,7 @@ CLASS_NAMES = {0: 'Low', 1: 'Moderate', 2: 'High'}
 
 CLASS_ORDER = ['Low', 'Moderate', 'High']
 
-# Gera o ranking Top 15 por Kruskal-Wallis (H) e por ROC-AUC univariado, com linha de corte no Top 10 para evidenciar o 'cotovelo'.
+# Gera o ranking Top 15 por Kruskal-Wallis (H) e por ROC-AUC univariado, com linha de corte no Top 10 para evidenciar o 'cotovelo'
 def plot_feature_rankings(X_train: pd.DataFrame, y_train: pd.Series, top_n: int = 15):
     # Extrair nomes das features
     feature_names = X_train.columns.tolist()

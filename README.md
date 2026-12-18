@@ -53,8 +53,8 @@ diabetes-risk-ml/
 │   └── statistics/            # Resultados dos testes estatísticos
 │
 └── figs/                      # FIGURAS PARA O RELATÓRIO
-    ├── 1eda/                   # Histogramas, matriz de correlação, distribuição do target
-    ├── 2features/              # Variância explicada do PCA, LDA, features selecionadas
+    ├── 1eda/                  # Histogramas, matriz de correlação, distribuição do target
+    ├── 2features/             # Variância explicada do PCA, LDA, features selecionadas
     ├── models/                # Boxplots, heatmaps, matrizes de confusão, curvas ROC
     └── errors/                # Matriz de confusão e curvas ROC do melhor modelo
 ```

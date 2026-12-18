@@ -1,3 +1,4 @@
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 import math
 import os
 import sys

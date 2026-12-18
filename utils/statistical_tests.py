@@ -1,13 +1,4 @@
-"""
-FICHEIRO: statistical_tests.py
-OBJETIVO: Avaliar a normalidade das métricas por split e comparar modelos / cenários
-          de forma estatística (testes paramétricos e não-paramétricos).
-
-Generative AI Disclosure: Generative AI tools were used to assist with code
-refactoring, plotting adjustments, and boilerplate formatting. All statistical
-logic, assumptions, and outputs were reviewed and validated by the authors.
-"""
-
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 from pathlib import Path
 import matplotlib.colors as mcolors
 from matplotlib.patches import Patch, Rectangle
@@ -17,17 +8,14 @@ import pandas as pd
 from scipy import stats
 import seaborn as sns
 
-
+## --- FUNÇÕES DE TESTES ESTATÍSTICOS --- ##
+# Aplica o teste de Shapiro-Wilk a cada grupo (ex: par cenário x modelo) para verificar se os valores ao longo dos splits seguem uma distribuição normal
 def check_normality(
     df: pd.DataFrame,
     metric: str = "f1_macro",
     group_cols: list[str] = ["scenario", "model"],
     alpha: float = 0.05,
 ) -> pd.DataFrame:
-    """
-    Aplica o teste de Shapiro-Wilk a cada grupo (ex: par cenário x modelo)
-    para verificar se os valores ao longo dos splits seguem uma distribuição normal.
-    """
     if metric not in df.columns:
         raise ValueError(f"Métrica '{metric}' não encontrada no DataFrame.")
 
@@ -35,7 +23,7 @@ def check_normality(
     for keys, grp in df.groupby(group_cols):
         if not isinstance(keys, tuple):
             keys = (keys,)
-        vals = pd.to_numeric(grp[metric], errors="coerce").dropna().to_numpy(dtype=float)
+        vals = pd.to_numeric(grp[metric], errors = "coerce").dropna().to_numpy(dtype=float)
 
         row = dict(zip(group_cols, keys))
         row["n"] = int(len(vals))
@@ -63,7 +51,7 @@ def check_normality(
 
     return pd.DataFrame(rows)
 
-
+# Compara globalmente vários modelos (ou cenários) usando ANOVA one-way, Kruskal-Wallis e Friedman (quando emparelhado por split_id)
 def global_model_comparison(
     df: pd.DataFrame,
     metric: str = "f1_macro",
@@ -71,23 +59,19 @@ def global_model_comparison(
     subject_col: str = "split_id",
     model_col: str = "model",
 ) -> pd.DataFrame:
-    """
-    Compara globalmente vários modelos (dentro de cada grupo, ex: cada cenário)
-    usando ANOVA one-way (paramétrico), Kruskal-Wallis (não-paramétrico) e
-    Friedman (emparelhado por split_id quando todos os modelos têm todos os splits).
-    """
+    
     if metric not in df.columns:
         raise ValueError(f"Métrica '{metric}' não encontrada no DataFrame.")
 
     rows = []
     for grp_val, grp in df.groupby(by_col):
-        piv = grp.pivot_table(index=subject_col, columns=model_col, values=metric, aggfunc="mean")
+        piv = grp.pivot_table(index = subject_col, columns = model_col, values = metric, aggfunc = "mean")
         models = list(piv.columns)
 
         if len(models) < 2:
             continue
 
-        indep_arrays = [piv[m].dropna().to_numpy(dtype=float) for m in models]
+        indep_arrays = [piv[m].dropna().to_numpy(dtype = float) for m in models]
         valid_indep = [arr for arr in indep_arrays if len(arr) >= 2]
 
         anova_stat, anova_p = (np.nan, np.nan)
@@ -100,7 +84,7 @@ def global_model_comparison(
         piv_complete = piv.dropna()
         friedman_stat, friedman_p = (np.nan, np.nan)
         if len(piv_complete) >= 2 and len(models) >= 3:
-            cols_complete = [piv_complete[m].to_numpy(dtype=float) for m in models]
+            cols_complete = [piv_complete[m].to_numpy(dtype = float) for m in models]
             if not all(np.allclose(cols_complete[0], c) for c in cols_complete[1:]):
                 friedman_stat, friedman_p = stats.friedmanchisquare(*cols_complete)
 
@@ -118,7 +102,7 @@ def global_model_comparison(
 
     return pd.DataFrame(rows)
 
-
+# Compara todos os pares de modelos ou cenários emparelhados pelo mesmo split_id usando o teste de Wilcoxon signed-rank, com correção opcional de Holm-Bonferroni
 def pairwise_wilcoxon(
     df: pd.DataFrame,
     metric: str = "f1_macro",
@@ -128,16 +112,13 @@ def pairwise_wilcoxon(
     adjust_holm: bool = True,
     alpha: float = 0.05,
 ) -> pd.DataFrame:
-    """
-    Compara todos os pares de modelos (ou cenários) emparelhados pelo mesmo split_id
-    usando o teste de Wilcoxon signed-rank, com correção opcional de Holm-Bonferroni.
-    """
+    
     if metric not in df.columns:
         raise ValueError(f"Métrica '{metric}' não encontrada no DataFrame.")
 
     rows = []
     for grp_val, grp in df.groupby(by_col):
-        piv = grp.pivot_table(index=subject_col, columns=model_col, values=metric, aggfunc="mean")
+        piv = grp.pivot_table(index = subject_col, columns = model_col, values = metric, aggfunc = "mean")
         cols = list(piv.columns)
 
         grp_rows = []
@@ -148,8 +129,8 @@ def pairwise_wilcoxon(
                 if len(paired) < 2:
                     continue
 
-                va = paired[a].to_numpy(dtype=float)
-                vb = paired[b].to_numpy(dtype=float)
+                va = paired[a].to_numpy(dtype = float)
+                vb = paired[b].to_numpy(dtype = float)
                 diff = va - vb
 
                 if np.allclose(diff, 0.0):
@@ -173,7 +154,7 @@ def pairwise_wilcoxon(
             m_tests = len(grp_rows)
             order = np.argsort([r["p_value"] for r in grp_rows])
             running_max = 0.0
-            adj_p = np.ones(m_tests, dtype=float)
+            adj_p = np.ones(m_tests, dtype = float)
             for rank, idx in enumerate(order):
                 raw_p = grp_rows[idx]["p_value"]
                 scaled = min(1.0, raw_p * (m_tests - rank))
@@ -194,42 +175,40 @@ def pairwise_wilcoxon(
 
     return pd.DataFrame(rows)
 
-
+## --- FUNÇÃO PRINCIPAL PARA EXECUTAR TODOS OS TESTES --- ##
+# Executa testes de normalidade (Shapiro-Wilk), comparação global (ANOVA, Kruskal-Wallis, Friedman) e Wilcoxon a pares para todas as métricas especificadas
 def run_all_statistical_tests(
     df: pd.DataFrame,
     metrics: list[str] = ["f1_macro", "roc_auc_ovr", "accuracy"],
     alpha: float = 0.05,
 ) -> dict[str, pd.DataFrame]:
-    """
-    Executa normalidade, comparação global e testes emparelhados de Wilcoxon
-    para todas as métricas presentes em `df` e devolve um dicionário de DataFrames.
-    """
     available_metrics = [m for m in metrics if m in df.columns]
     norm_list, global_list, wilc_list = [], [], []
 
     for m in available_metrics:
-        t_norm = check_normality(df, metric=m, alpha=alpha)
+        t_norm = check_normality(df, metric = m, alpha = alpha)
         t_norm.insert(0, "metric", m)
         norm_list.append(t_norm)
 
-        t_glob = global_model_comparison(df, metric=m, by_col="scenario", model_col="model")
+        t_glob = global_model_comparison(df, metric = m, by_col = "scenario", model_col = "model")
         t_glob.insert(0, "metric", m)
         global_list.append(t_glob)
 
-        t_wilc = pairwise_wilcoxon(df, metric=m, by_col="scenario", model_col="model", alpha=alpha)
+        t_wilc = pairwise_wilcoxon(df, metric = m, by_col = "scenario", model_col = "model", alpha = alpha)
         t_wilc.insert(0, "metric", m)
         wilc_list.append(t_wilc)
 
     return {
-        "normality": pd.concat(norm_list, ignore_index=True) if norm_list else pd.DataFrame(),
-        "global": pd.concat(global_list, ignore_index=True) if global_list else pd.DataFrame(),
-        "wilcoxon": pd.concat(wilc_list, ignore_index=True) if wilc_list else pd.DataFrame(),
+        "normality": pd.concat(norm_list, ignore_index = True) if norm_list else pd.DataFrame(),
+        "global": pd.concat(global_list, ignore_index = True) if global_list else pd.DataFrame(),
+        "wilcoxon": pd.concat(wilc_list, ignore_index = True) if wilc_list else pd.DataFrame(),
     }
 
 
+# Constrói uma matriz quadrada de p-values a partir do DataFrame de resultados do Wilcoxon, para visualização em heatmap
 def _build_wilcoxon_matrix(grp: pd.DataFrame, p_col: str) -> pd.DataFrame:
     models = sorted(set(grp["group_a"]).union(set(grp["group_b"])))
-    mat = pd.DataFrame(np.nan, index=models, columns=models, dtype=float)
+    mat = pd.DataFrame(np.nan, index = models, columns = models, dtype = float)
     np.fill_diagonal(mat.values, 1.0)
     for _, r in grp.iterrows():
         a, b, pv = r["group_a"], r["group_b"], r[p_col]
@@ -238,21 +217,16 @@ def _build_wilcoxon_matrix(grp: pd.DataFrame, p_col: str) -> pd.DataFrame:
     return mat
 
 
+# Gera visualizações dos resultados estatísticos ( p-values do teste de Shapiro-Wilk e matrizes de p-value ajustado do Wilcoxon a pares por cenário)
 def plot_statistical_results(
     stats_dict: dict[str, pd.DataFrame],
     out_dir,
     metric: str = "f1_macro",
     alpha: float = 0.05,
 ):
-    """
-    Gera figuras resumidas para:
-    1) p-values do teste de Shapiro-Wilk (destacando violações < alpha e
-       reportando grupos constantes/NaN em separado);
-    2) matrizes de p-value ajustado (Holm) do Wilcoxon a pares por cenário.
-    """
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    sns.set_theme(style="whitegrid")
+    out_dir.mkdir(parents = True, exist_ok = True)
+    sns.set_theme(style = "whitegrid")
 
     # 1. Normalidade (Shapiro-Wilk)
     df_norm = stats_dict.get("normality", pd.DataFrame())
@@ -275,21 +249,21 @@ def plot_statistical_results(
         sub_n = sub_all.dropna(subset=["p_value"])
         if not sub_n.empty:
             plt.figure(figsize=(10, 5))
-            ax = sns.barplot(data=sub_n, x="model", y="p_value", hue="scenario", palette="Set2")
-            ax.axhline(alpha, color="crimson", linestyle="--", linewidth=1.4, label=f"α = {alpha}")
+            ax = sns.barplot(data = sub_n, x = "model", y = "p_value", hue="scenario", palette="Set2")
+            ax.axhline(alpha, color = "crimson", linestyle = "--", linewidth = 1.4, label = f"α = {alpha}")
             ax.set_title(
                 f"Normalidade das Métricas por Modelo (Shapiro-Wilk) — {metric}\n"
                 f"Valores acima da linha (p ≥ {alpha}) sugerem distribuição normal",
-                fontsize=12,
-                pad=12,
+                fontsize = 12,
+                pad = 12,
             )
             ax.set_ylabel("Valor-p (p-value)")
             ax.set_xlabel("Modelo")
-            ax.tick_params(axis="x", rotation=25)
-            plt.setp(ax.get_xticklabels(), ha="right")
-            ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
+            ax.tick_params(axis = "x", rotation = 25)
+            plt.setp(ax.get_xticklabels(), ha = "right")
+            ax.legend(bbox_to_anchor = (1.02, 1), loc = "upper left")
             plt.tight_layout()
-            plt.savefig(out_dir / f"stats_shapiro_{metric}.png", bbox_inches="tight")
+            plt.savefig(out_dir / f"stats_shapiro_{metric}.png", bbox_inches = "tight")
             plt.close()
 
     # 2. Matrizes de p-value ajustado (Wilcoxon + Holm) por cenário
@@ -299,36 +273,29 @@ def plot_statistical_results(
         p_col = "p_adj_holm" if "p_adj_holm" in sub_w.columns else "p_value"
         teste_label = "Wilcoxon com correção de Holm" if p_col == "p_adj_holm" else "Wilcoxon (sem correção)"
 
-        # Paleta em tons de azul com melhor contraste e progressão
-        azul_cores = [
-            "#dceeff",  # azul gelo suave
-            "#b8dafa",  # azul claro
-            "#90c7f9",  # azul médio vivo
-            "#64b2fb",  # azul royal
-            "#3fa0fb",  # azul marinho profundo
-        ]
+        azul_cores = ["#dceeff","#b8dafa","#90c7f9","#64b2fb","#3fa0fb",]
         cmap_azul = mcolors.LinearSegmentedColormap.from_list("azul_custom", azul_cores, N=256)
 
         vmax_scale = 1
-        norm = mcolors.Normalize(vmin=0.0, vmax=vmax_scale)
-        border_red = "#b70101"  # vermelho vivo
+        norm = mcolors.Normalize(vmin = 0.0, vmax = vmax_scale)
+        border_red = "#b70101"
 
         matrices = {}
         for scenario, grp in sub_w.groupby("scenario"):
             mat = _build_wilcoxon_matrix(grp, p_col)
             matrices[scenario] = mat
 
-            fig, ax = plt.subplots(figsize=(8.2, 6.8))
+            fig, ax = plt.subplots(figsize = (8.2, 6.8))
             sns.heatmap(
                 mat,
-                ax=ax,
-                annot=False,
-                cmap=cmap_azul,
-                vmin=0.0,
-                vmax=vmax_scale,
-                linewidths=0.0,
-                linecolor="#08284f",
-                cbar_kws={"label": f"Valor-p ({p_col})"},
+                ax = ax,
+                annot = False,
+                cmap = cmap_azul,
+                vmin = 0.0,
+                vmax = vmax_scale,
+                linewidths = 0.0,
+                linecolor = "#08284f",
+                cbar_kws = {"label": f"Valor-p ({p_col})"},
             )
 
             for row_i, r_idx in enumerate(mat.index):
@@ -348,10 +315,10 @@ def plot_statistical_results(
                                 (col_i + 0.01, row_i + 0.01),
                                 0.98,
                                 0.98,
-                                fill=False,
-                                edgecolor=border_red,
-                                linewidth=0.8,
-                                zorder=4,
+                                fill = False,
+                                edgecolor = border_red,
+                                linewidth = 0.8,
+                                zorder = 4,
                             )
                         )
 
@@ -359,37 +326,37 @@ def plot_statistical_results(
                         col_i + 0.5,
                         row_i + 0.5,
                         f"{v:.3f}",
-                        ha="center",
-                        va="center",
-                        color=text_color,
-                        fontsize=9.5,
-                        zorder=5,
+                        ha = "center",
+                        va = "center",
+                        color = text_color,
+                        fontsize = 9.5,
+                        zorder = 5,
                     )
 
             legend_handles = [
                 Patch(
-                    facecolor="none",
-                    edgecolor=border_red,
-                    linewidth=1.2,
-                    label=f"Diferença não significativa ({p_col} ≥ {alpha})",
+                    facecolor = "none",
+                    edgecolor = border_red,
+                    linewidth = 1.2,
+                    label = f"Diferença não significativa ({p_col} ≥ {alpha})",
                 )
             ]
             ax.legend(
-                handles=legend_handles,
-                loc="lower center",
-                bbox_to_anchor=(0.5, 1.01),
-                frameon=False,
-                fontsize=9.5,
+                handles = legend_handles,
+                loc = "lower center",
+                bbox_to_anchor = (0.5, 1.01),
+                frameon = False,
+                fontsize = 9.5,
             )
 
             ax.set_title(
                 f"Comparação entre Modelos ({teste_label})\n"
                 f"Cenário: {scenario} | Métrica: {metric}",
-                fontsize=12,
-                pad=28,
+                fontsize = 12,
+                pad = 28,
             )
             fig.tight_layout()
-            fig.savefig(out_dir / f"stats_wilcoxon_{metric}_{scenario}.png", bbox_inches="tight")
+            fig.savefig(out_dir / f"stats_wilcoxon_{metric}_{scenario}.png", bbox_inches = "tight")
             plt.close(fig)
 
         names = list(matrices.keys())
@@ -408,12 +375,12 @@ if __name__ == "__main__":
     from config import FIGS_MODELS, METRICS_CSV
 
     df_m = pd.read_csv(METRICS_CSV)
-    res = run_all_statistical_tests(df_m, metrics=["f1_macro", "roc_auc_ovr", "accuracy"], alpha=0.05)
+    res = run_all_statistical_tests(df_m, metrics =["f1_macro", "roc_auc_ovr", "accuracy"], alpha = 0.05)
 
     for nome, tabela in res.items():
         print(f"\n=== {nome.upper()} ===")
-        print(tabela.to_string(index=False))
+        print(tabela.to_string(index = False))
 
     for m in ["f1_macro", "roc_auc_ovr", "accuracy"]:
         if m in df_m.columns:
-            plot_statistical_results(stats_dict=res, out_dir=FIGS_MODELS, metric=m, alpha=0.05)
+            plot_statistical_results(stats_dict = res, out_dir = FIGS_MODELS, metric = m, alpha = 0.05)

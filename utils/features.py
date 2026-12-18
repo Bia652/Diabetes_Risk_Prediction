@@ -1,3 +1,4 @@
+# Nota (IA Generativa): Ferramentas de IA foram usadas como apoio para melhorar e formatar este código. Toda a lógica e resultados foram validados.
 import numpy as np
 from scipy.stats import kruskal
 from sklearn.base import BaseEstimator, TransformerMixin
