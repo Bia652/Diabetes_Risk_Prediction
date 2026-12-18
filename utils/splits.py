@@ -61,7 +61,7 @@ def load_split(split_id: int, df: pd.DataFrame):
     split_path = SPLITS_DIR / f"split_{split_id:03d}.npz"
     if not split_path.exists():
         raise FileNotFoundError(
-            f"Split não encontrado: {split_path}. Corre primeiro: python -m scripts.02_make_splits"
+            f"Split não encontrado: {split_path}. Corre primeiro: python -m scripts.02a_make_splits"
         )
 
     data = np.load(split_path)

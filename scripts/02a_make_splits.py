@@ -11,11 +11,11 @@ import os
 import sys
 import pandas as pd
 
-# Fallback caso seja executado diretamente (python scripts/02_make_splits.py)
+# Fallback caso seja executado diretamente (python scripts/02a_make_splits.py)
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from config import DATA_CLEAN
-from src.splits import make_splits, load_split
+from utils.splits import make_splits, load_split
 
 
 def run_make_splits():

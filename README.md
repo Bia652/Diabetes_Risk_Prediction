@@ -2,7 +2,7 @@
 
 Projeto de Aprendizagem Computacional / Machine Learning (DEI-FCTUC, 2026/2027).
 
-**Tarefa:** Classificação supervisionada de risco de diabetes em três classes (`low`, `medium`, `high`), com base em 17 features demográficas, lifestyle e clínicas de 15 000 pacientes sintéticos.
+**Tarefa:** Classificação supervisionada de risco de diabetes em três classes (`Low`, `Moderate`, `High`), com base em 17 features demográficas, lifestyle e clínicas de 15 000 pacientes sintéticos.
 
 **Dataset:** [Kaggle - Diabetes Risk Prediction](https://www.kaggle.com/datasets/mansiaggarwal88/diabetes-risk-prediction)
 
@@ -28,48 +28,48 @@ diabetes-risk-ml/
 │
 ├── scripts/                   # Executáveis (orquestram o fluxo por fases)
 │   ├── 01_eda.py
-│   ├── 02_make_splits.py
+│   ├── 02a_make_splits.py
+│   ├── 02b_feature_analysis.py
 │   ├── 03_experiments.py
 │   └── 04_aggregate.py
 │
-├── src/                       # Módulos de apoio importados pelos scripts
+├── utils/                     # Módulos de apoio e testes estatísticos
 │   ├── data.py                # Carregar, limpar e guardar dados
 │   ├── splits.py              # Criar e ler splits estratificados
 │   ├── features.py            # Preprocessadores (scaler, filtros, PCA, LDA)
 │   ├── models.py              # Construtores de modelos e Minimum Distance custom
-│   ├── statistical_tests.py              # Ficheiro onde são executados os diferentes testes estatísticos
+│   ├── statistical_tests.py   # Testes estatísticos e respetivas figuras
 │   └── metrics.py             # Cálculo de métricas multiclasse (F1, ROC-AUC, etc.)
 │
 ├── data/                      # DADOS
 │   ├── raw/                   # Dataset original (não editar)
 │   ├── processed/             # clean.csv (gerado pelo 01_eda)
-│   └── splits/                # split_000.npz, split_001.npz... (gerado pelo 02_splits)
+│   └── splits/                # split_000.npz, split_001.npz... (gerado pelo 02a_make_splits)
 │
 ├── results/                   # RESULTADOS NUMÉRICOS
 │   ├── metrics.csv            # Tabela com todas as métricas por (split, cenário, modelo)
-│   ├── metrics_summary.csv
+│   ├── metrics_summary.csv    # Médias, medianas, desvios-padrão e IQR
 │   ├── predictions/           # Previsões guardadas por experiência (.npz)
-│   ├── statistics/  # Resultados dos testes estatísticos
-│   └── summary/               # Tabelas agregadas finais e testes estatísticos
+│   └── statistics/            # Resultados dos testes estatísticos
 │
 └── figs/                      # FIGURAS PARA O RELATÓRIO
-    ├── eda/                   # Histogramas, matriz de correlação, distribuição do target
-    ├── features/              # Variância explicada do PCA, LDA, features selecionadas
+    ├── 1eda/                   # Histogramas, matriz de correlação, distribuição do target
+    ├── 2features/              # Variância explicada do PCA, LDA, features selecionadas
     ├── models/                # Boxplots, heatmaps, matrizes de confusão, curvas ROC
-    └── errors/                # Análise de erros (ex: falsos negativos da classe 'high')
+    └── errors/                # Matriz de confusão e curvas ROC do melhor modelo
 ```
 
 ---
 
-## Separação `scripts/` vs `src/`
+## Separação `scripts/` vs `utils/`
 
 Para manter o código modular, a lógica está estritamente separada em duas pastas:
 
 > **`scripts/`** (Orquestração)
-> Ficheiros executáveis que representam cada fase do projeto. Apenas gerem o fluxo de dados, chamam as funções da pasta `src/` e geram os outputs finais.
+> Ficheiros executáveis que representam cada fase do projeto. Apenas gerem o fluxo de dados, chamam as funções da pasta `utils/` e geram os outputs finais.
 
-> **`src/`** (Biblioteca)
-> Contém a lógica de cálculo do projeto (métricas, preprocessamento, modelos). Estes ficheiros não são executados diretamente; são importados pelos scripts.
+> **`utils/`** (Biblioteca)
+> Contém a lógica de cálculo do projeto (métricas, preprocessamento, modelos). Estes ficheiros são usados pelos scripts; `statistical_tests.py` também pode ser executado diretamente.
 
 ---
 
@@ -82,14 +82,15 @@ Os comandos são executados sequencialmente para gerar os resultados fase a fase
 python -m scripts.01_eda
 ```
 * **O que faz:** Lê os dados originais, imprime estatísticas, gera as primeiras figuras e cria o ficheiro `data/processed/clean.csv`.
-* **Resultado:** Ficheiros de imagem em `figs/eda/`.
+* **Resultado:** Ficheiros de imagem em `figs/1eda/`.
 
 ### Fase 2: Criação de Splits
 ```bash
-python -m scripts.02_make_splits
+python -m scripts.02a_make_splits
+python -m scripts.02b_feature_analysis
 ```
-* **O que faz:** Cria divisões de treino, validação e teste estratificadas, repetidas com sementes (*seeds*) diferentes.
-* **Resultado:** Ficheiros `.npz` na pasta `data/splits/`.
+* **O que faz:** Cria divisões de treino, validação e teste estratificadas, repetidas com sementes (*seeds*) diferentes. Também gera os rankings de features e as projeções PCA/LDA.
+* **Resultado:** Ficheiros `.npz` em `data/splits/` e figuras em `figs/2features/`.
 
 ### Fase 3: Treino, Tuning e Avaliação
 ```bash
@@ -108,11 +109,18 @@ python -m scripts.03_experiments
 ```bash
 python -m scripts.04_aggregate
 ```
-* **O que faz:** Lê os resultados numéricos, calcula as estatísticas agregadas e gera as figuras finais.
+* **O que faz:** Lê os resultados numéricos, calcula médias, medianas, desvio-padrão e IQR, e gera as figuras comparativas.
 * **Resultado:**
-  * Tabelas de médias, desvios-padrão e testes estatísticos em `results/summary/`.
-  * Boxplots comparativos, matrizes de confusão e curvas ROC em `figs/models/`.
-  * Identificação de casos mal classificados em `figs/errors/`.
+  * Resumo agregado em `results/metrics_summary.csv`.
+  * Boxplots e heatmaps em `figs/models/`.
+  * Matriz de confusão e curvas ROC do melhor modelo em `figs/errors/`.
+
+### Análise Estatística
+```bash
+python -m utils.statistical_tests
+```
+* **O que faz:** Calcula normalidade com Shapiro-Wilk, comparações globais com ANOVA, Kruskal-Wallis e Friedman, e comparações emparelhadas com Wilcoxon e correção de Holm.
+* **Resultado:** Apresentação dos resultados no terminal e figuras estatísticas em `figs/models/`.
 
 ---
 
@@ -122,10 +130,12 @@ A comunicação entre os scripts é feita exclusivamente através de ficheiros g
 
 | Script | Lê | Escreve (Output) |
 | :--- | :--- | :--- |
-| **01_eda** | `data/raw/` | `data/processed/clean.csv` <br> `figs/eda/` |
-| **02_splits** | `data/processed/clean.csv` | `data/splits/*.npz` |
+| **01_eda** | `data/raw/` | `data/processed/clean.csv` <br> `figs/1eda/` |
+| **02a_make_splits** | `data/processed/clean.csv` | `data/splits/*.npz` |
+| **02b_feature_analysis** | `data/processed/clean.csv` <br> `data/splits/` | `figs/2features/` |
 | **03_experiments** | `data/processed/clean.csv` <br> `data/splits/*.npz` | `results/metrics.csv` <br> `results/predictions/` |
-| **04_aggregate** | `results/metrics.csv` <br> `results/predictions/` | `results/summary/` <br> `figs/models/` <br> `figs/errors/` |
+| **04_aggregate** | `results/metrics.csv` <br> `results/predictions/` | `results/metrics_summary.csv` <br> `figs/models/` <br> `figs/errors/` |
+| **statistical_tests** | `results/metrics.csv` | Figuras estatísticas em `figs/models/` |
 
 ---
 
@@ -135,4 +145,4 @@ A comunicação entre os scripts é feita exclusivamente através de ficheiros g
 2. **Pipeline Rigoroso:** O pré-processamento (normalização, PCA, seleção de features) é ajustado **apenas nos dados de treino** e aplicado aos restantes. Isto previne *data leakage* e garante a validade dos resultados.
 3. **Tuning (Optuna):** Otimização de hiperparâmetros no conjunto de validação através da framework Optuna para selecionar a melhor configuração de cada modelo.
 4. **Avaliação Final:** Teste do modelo final no conjunto de teste (não visto durante o treino).
-5. **Análise Estatística:** Uso de médias, medianas, desvio-padrão e testes de hipóteses (ANOVA, Wilcoxon) para verificar a significância estatística das diferenças entre modelos.
+5. **Análise Estatística:** Uso de Shapiro-Wilk para normalidade, ANOVA, Kruskal-Wallis e Friedman para comparações globais, e Wilcoxon com correção de Holm para comparações emparelhadas entre modelos.

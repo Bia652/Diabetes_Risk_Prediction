@@ -9,7 +9,7 @@ import pandas as pd
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from config import DATA_CLEAN, DATA_CLEAN_ALL, FIGS_EDA, TARGET_COL
-from src.data import (
+from utils.data import (
     load_raw,
     analyze_data,
     plot_city_distribution,

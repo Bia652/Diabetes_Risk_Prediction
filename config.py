@@ -14,8 +14,8 @@ PREDICTIONS_DIR = RESULTS_DIR / "predictions"
 SUMMARY_DIR = RESULTS_DIR / "summary"
 
 FIGS_DIR = BASE_DIR / "figs"
-FIGS_EDA = FIGS_DIR / "eda"
-FIGS_FEATURES = FIGS_DIR / "features"
+FIGS_EDA = FIGS_DIR / "1eda"
+FIGS_FEATURES = FIGS_DIR / "2features"
 FIGS_MODELS = FIGS_DIR / "models"
 FIGS_ERRORS = FIGS_DIR / "errors"
 
