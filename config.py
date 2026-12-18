@@ -1,9 +1,7 @@
 import os
 from pathlib import Path
 
-# ---------------------------------------------------------
-# 1. CAMINHOS (PATHS)
-# ---------------------------------------------------------
+## --- CAMINHOS DE FICHEIROS --- ##
 BASE_DIR = Path(__file__).resolve().parent
 DATA_RAW = BASE_DIR / "data" / "raw" / "diabetes_risk.csv"
 DATA_CLEAN = BASE_DIR / "data" / "processed" / "clean.csv"
@@ -21,56 +19,48 @@ FIGS_FEATURES = FIGS_DIR / "features"
 FIGS_MODELS = FIGS_DIR / "models"
 FIGS_ERRORS = FIGS_DIR / "errors"
 
-# ---------------------------------------------------------
-# 2. CONFIGURAÇÕES DOS DADOS E SPLITS
-# ---------------------------------------------------------
+## --- CONFIGURAÇÕES DE DADOS E SPLITS --- ##
 TARGET_COL = "diabetes_risk"
-N_SPLITS = 15       # Número de repetições com seeds diferentes
-TEST_SIZE = 0.2     # 20% para teste
-VAL_SIZE = 0.25     # 25% do treino+val (ou seja 20% do total para validação)
-SEEDS = list(range(N_SPLITS)) # [0, 1, 2, ..., 14]
+N_SPLITS = 15 # Número de repetições com seeds diferentes
+TEST_SIZE = 0.2 # 20% para teste
+VAL_SIZE = 0.25 # 25% do treino+val (ou seja 20% do total para validação)
+SEEDS = list(range(N_SPLITS))
 
-# ---------------------------------------------------------
-# 3. CENÁRIOS E MODELOS
-# ---------------------------------------------------------
+## --- CONFIGURAÇÕES DE MODELOS E CENÁRIOS --- ##
 SCENARIOS = [
-    "all",          # Todas as features
-    "corr_filter",  # Filtro de correlação
-    "kw_top10",     # Kruskal-Wallis Top 10
-    "auc_top10",    # ROC-AUC Top 10
-    "pca",          # PCA
-    "lda"           # LDA
+    "all", # Todas as features
+    "corr_filter", # Filtro de correlação
+    "kw_top10", # Kruskal-Wallis Top 10
+    "auc_top10", # ROC-AUC Top 10
+    "pca",
+    "lda"
 ]
 
 MODELS = [
-    "min_dist",     # Minimum Distance (Custom)
-    "fisher_lda",   # Fisher LDA
-    "bayes",        # Bayes não-Naive (QDA)
-    "knn",          # K-Nearest Neighbors
-    "svm_linear",   # SVM Linear
-    "svm_rbf",      # SVM Não-Linear (RBF)
-    "adaboost",     # AdaBoost
-    "rf",           # Random Forest
-    "dt"            # Decision Tree
+    "min_dist", # Minimum Distance (Custom)
+    "fisher_lda", # Fisher LDA
+    "bayes", # Bayes não-Naive (QDA)
+    "knn", # K-Nearest Neighbors
+    "svm_linear", # SVM Linear
+    "svm_rbf", # SVM Não-Linear (RBF)
+    "adaboost", # AdaBoost
+    "rf", # Random Forest
+    "dt" # Decision Tree
 ]
 
-# ---------------------------------------------------------
-# 4. TUNING COM OPTUNA
-# ---------------------------------------------------------
+## --- TUNING COM OPTUNA --- ##
 N_TRIALS = 15 # Número de trials do Optuna por modelo/cenário no conjunto de validação
 
-# ---------------------------------------------------------
-# 5. GRIDS DE HIPERPARÂMETROS
-# ---------------------------------------------------------
+## --- GUIAS DE HIPERPARÂMETROS --- ##
 # Estes dicionários serão lidos pelo models.py para saber que valores sugerir ao Optuna
 PARAM_SPACES = {
     "knn": {
-        "n_neighbors": (3, 15),         # Inteiro entre 3 e 15
+        "n_neighbors": (3, 15),
         "weights": ["uniform", "distance"],
         "metric": ["euclidean", "manhattan"]
     },
     "svm_linear": {
-        "C": (0.01, 10.0),              # Float logarítmico (1e-2 a 1e2)
+        "C": (0.01, 10.0),
     },
     "svm_rbf": {
         "C": (0.1, 100.0),

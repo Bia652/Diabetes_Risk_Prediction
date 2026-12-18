@@ -8,20 +8,15 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-
+# Converte scores contínuos em probabilidades que somam 1 por amostra
 def _softmax(scores: np.ndarray) -> np.ndarray:
-    """Converte scores contínuos (ex: decision_function de SVM) em probabilidades."""
-    scores = np.asarray(scores, dtype=float)
-    shifted = scores - np.max(scores, axis=1, keepdims=True)
+    scores = np.asarray(scores, dtype = float)
+    shifted = scores - np.max(scores, axis = 1, keepdims = True)
     exp_s = np.exp(shifted)
-    return exp_s / np.sum(exp_s, axis=1, keepdims=True)
+    return exp_s / np.sum(exp_s, axis = 1, keepdims = True)
 
-
+# Obtém probabilidades (ou equivalentes via softmax) de qualquer modelo treinado para calcular o ROC-AUC
 def get_model_scores(model, X) -> np.ndarray | None:
-    """
-    Extrai probabilidades (ou scores convertidos via softmax) de um modelo treinado
-    para o cálculo de ROC-AUC One-vs-Rest.
-    """
     if hasattr(model, "predict_proba"):
         return model.predict_proba(X)
     elif hasattr(model, "decision_function"):
@@ -30,42 +25,34 @@ def get_model_scores(model, X) -> np.ndarray | None:
             return _softmax(scores)
     return None
 
-
+# Calcula a especificidade para cada classe a partir da matriz de confusão.
 def compute_specificity_per_class(cm: np.ndarray) -> np.ndarray:
-    """
-    Calcula a especificidade (TN / (TN + FP)) para cada classe
-    a partir da matriz de confusão.
-    """
     total = cm.sum()
     tp = np.diag(cm)
-    fp = cm.sum(axis=0) - tp
-    fn = cm.sum(axis=1) - tp
+    fp = cm.sum(axis = 0) - tp
+    fn = cm.sum(axis = 1) - tp
     tn = total - (tp + fp + fn)
 
     denom = tn + fp
     return np.where(denom > 0, tn / denom, 0.0)
 
-
+# Agrega todas as métricas multiclasse
 def compute_metrics(
     y_true,
     y_pred,
     y_score: np.ndarray | None = None,
     labels: list[int] = [0, 1, 2],
 ) -> dict[str, float]:
-    """
-    Calcula as métricas multiclasse e devolve um dicionário plano
-    pronto a guardar no results/metrics.csv.
-    """
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
 
     cm = confusion_matrix(y_true, y_pred, labels=labels)
     spec_per_class = compute_specificity_per_class(cm)
     recall_per_class = recall_score(
-        y_true, y_pred, labels=labels, average=None, zero_division=0
+        y_true, y_pred, labels = labels, average = None, zero_division = 0
     )
     f1_per_class = f1_score(
-        y_true, y_pred, labels=labels, average=None, zero_division=0
+        y_true, y_pred, labels = labels, average = None, zero_division = 0
     )
 
     # ROC-AUC One-vs-Rest (Macro)
@@ -76,9 +63,9 @@ def compute_metrics(
                 roc_auc_score(
                     y_true,
                     y_score,
-                    multi_class="ovr",
-                    average="macro",
-                    labels=labels,
+                    multi_class = "ovr",
+                    average = "macro",
+                    labels = labels,
                 )
             )
         except ValueError:
@@ -87,14 +74,14 @@ def compute_metrics(
     return {
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "precision_macro": float(
-            precision_score(y_true, y_pred, average="macro", zero_division=0)
+            precision_score(y_true, y_pred, average = "macro", zero_division = 0)
         ),
         "recall_macro": float(
-            recall_score(y_true, y_pred, average="macro", zero_division=0)
+            recall_score(y_true, y_pred, average = "macro", zero_division = 0)
         ),
         "specificity_macro": float(np.mean(spec_per_class)),
         "f1_macro": float(
-            f1_score(y_true, y_pred, average="macro", zero_division=0)
+            f1_score(y_true, y_pred, average = "macro", zero_division = 0)
         ),
         "roc_auc_ovr": roc_auc,
         # Métricas específicas da classe crítica 'High' (classe 2)
